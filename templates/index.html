@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Account Manager{% endblock %}
+{% block content %}
+<h1>Free Fire Account Manager</h1>
+
+{% if pin_locked %}
+<section class="card glow narrow">
+  <h2>প্রবেশ করুন</h2>
+  <p class="muted">PIN দিয়ে খুলুন।</p>
+  <form method="post" action="{{ url_for('unlock') }}" class="stack" autocomplete="off">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>PIN <input type="password" name="pin" required maxlength="64"></label>
+    <button class="btn btn-primary btn-block">খুলুন</button>
+  </form>
+</section>
+{% else %}
+
+<input type="hidden" id="csrf" value="{{ csrf_token() }}">
+
+<section class="card">
+  <h2>১. ZIP ফাইল আপলোড</h2>
+  <label class="file-pick">
+    <input type="file" id="archive" accept=".zip">
+    <span id="fileName">কোনো ফাইল বাছাই করা হয়নি</span>
+  </label>
+  <p class="muted small">শুধু .zip, সর্বোচ্চ 2 MB। ভিতরে .csv বা .json ফাইল থাকবে
+    (uid, nickname, password বাধ্যতামূলক)।</p>
+</section>
+
+<section class="card">
+  <h2>২. টার্গেট UID</h2>
+  <input id="uid" data-uid inputmode="numeric" maxlength="12"
+         placeholder="Free Fire UID (৬-১২ সংখ্যা)"
+         value="{{ target['uid'] if target else '' }}">
+  {% if target and target['locked'] %}
+    <p class="muted small">বর্তমানে লক করা টার্গেট: <span class="mono">{{ target['uid'] }}</span></p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>৩. প্রসেসিং</h2>
+  <button id="startBtn" class="btn btn-primary btn-block">Start</button>
+  <div class="progress"><div id="bar"></div></div>
+  <p id="stage" class="muted">অপেক্ষা করছে...</p>
+</section>
+
+<section class="card" id="resultCard" hidden>
+  <h2>ফলাফল</h2>
+  <p id="summary"></p>
+  <div id="dupBox" hidden>
+    <h3>ডুপ্লিকেট UID (বাদ দেওয়া হয়েছে)</h3>
+    <p class="mono wrap" id="dupList"></p>
+  </div>
+  <div id="errBox" hidden>
+    <h3>সমস্যা</h3>
+    <ul class="log" id="errList"></ul>
+  </div>
+</section>
+
+<section class="card table-wrap">
+  <h2>সব অ্যাকাউন্ট (<span id="totalCount">0</span>)</h2>
+  <table>
+    <thead><tr><th>UID</th><th>Nickname</th><th>Group</th><th>Status</th></tr></thead>
+    <tbody id="accountsBody"><tr><td colspan="4" class="muted">লোড হচ্ছে...</td></tr></tbody>
+  </table>
+</section>
+{% endif %}
+{% endblock %}
